@@ -1,111 +1,44 @@
-pub mod Type;
-pub mod FastRng;
-pub mod Environ;
-pub mod Floor;
-pub mod Sector;
-pub mod Position;
-pub mod AI;
-pub mod Shriekers;
-pub mod Terminal;
+pub(crate) mod AI;
+pub(crate) mod AITask;
+pub(crate) mod Accessor;
+pub(crate) mod Anomaly;
+pub(crate) mod BlockadeMessage;
+pub(crate) mod Direction;
+pub(crate) mod DoorMessage;
+pub(crate) mod Environ;
+pub(crate) mod Floor;
+pub(crate) mod GameOutcome;
+pub(crate) mod Inbox;
+pub(crate) mod Log;
+pub(crate) mod LogAction;
+pub(crate) mod Logger;
+pub(crate) mod Message;
+pub(crate) mod MessageKind;
+pub(crate) mod Player;
+pub(crate) mod Position;
+pub(crate) mod Sector;
+mod ShriekerMessage;
+pub(crate) mod Shriekers;
+pub(crate) mod Terminal;
+pub(crate) mod Trust;
+pub(crate) mod Type;
+pub(crate) mod profile;
+pub(crate) mod App;
+pub(crate) mod Comms;
 
-use dioxus::prelude::*;
+use dioxus::{desktop::{Config, WindowBuilder}, prelude::*};
 
-#[derive(Debug, Clone, Routable, PartialEq)]
-#[rustfmt::skip]
-enum Route {
-    #[layout(Navbar)]
-    #[route("/")]
-    Home {},
-    #[route("/blog/:id")]
-    Blog { id: i32 },
-}
 
-const FAVICON: Asset = asset!("/assets/favicon.ico");
-const MAIN_CSS: Asset = asset!("/assets/main.css");
-const HEADER_SVG: Asset = asset!("/assets/header.svg");
-const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
+pub fn main() {
+    let window = WindowBuilder::new()
+        .with_title("MENICILAIN // MAINFRAME TERMINAL")
+        .with_maximized(true);
 
-fn main() {
-    dioxus::launch(App);
-}
+    let cfg = Config::new()
+        .with_window(window)
+        .with_menu(None);
 
-#[component]
-fn App() -> Element {
-    rsx! {
-        document::Link { rel: "icon", href: FAVICON }
-        document::Link { rel: "stylesheet", href: MAIN_CSS } document::Link { rel: "stylesheet", href: TAILWIND_CSS }
-        Router::<Route> {}
-    }
-}
-
-#[component]
-pub fn Hero() -> Element {
-    rsx! {
-        div {
-            id: "hero",
-            img { src: HEADER_SVG, id: "header" }
-            div { id: "links",
-                a { href: "https://dioxuslabs.com/learn/0.7/", "📚 Learn Dioxus" }
-                a { href: "https://dioxuslabs.com/awesome", "🚀 Awesome Dioxus" }
-                a { href: "https://github.com/dioxus-community/", "📡 Community Libraries" }
-                a { href: "https://github.com/DioxusLabs/sdk", "⚙️ Dioxus Development Kit" }
-                a { href: "https://marketplace.visualstudio.com/items?itemName=DioxusLabs.dioxus", "💫 VSCode Extension" }
-                a { href: "https://discord.gg/XgGxMSkvUM", "👋 Community Discord" }
-            }
-        }
-    }
-}
-
-/// Home page
-#[component]
-fn Home() -> Element {
-    rsx! {
-        Hero {}
-
-    }
-}
-
-/// Blog page
-#[component]
-pub fn Blog(id: i32) -> Element {
-    rsx! {
-        div {
-            id: "blog",
-
-            // Content
-            h1 { "This is blog #{id}!" }
-            p { "In blog #{id}, we show how the Dioxus router works and how URL parameters can be passed as props to our route components." }
-
-            // Navigation links
-            Link {
-                to: Route::Blog { id: id - 1 },
-                "Previous"
-            }
-            span { " <---> " }
-            Link {
-                to: Route::Blog { id: id + 1 },
-                "Next"
-            }
-        }
-    }
-}
-
-/// Shared navbar component.
-#[component]
-fn Navbar() -> Element {
-    rsx! {
-        div {
-            id: "navbar",
-            Link {
-                to: Route::Home {},
-                "Home"
-            }
-            Link {
-                to: Route::Blog { id: 1 },
-                "Blog"
-            }
-        }
-
-        Outlet::<Route> {}
-    }
+    dioxus::LaunchBuilder::desktop()
+        .with_cfg(cfg)
+        .launch(App::App);
 }
